@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Inventario</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px 2px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .btn-add { background: green; color: white; }
+        .btn-edit { background: orange; color: white; }
+        .btn-delete { background: red; color: white; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sistema de Inventario</h1>
+
+    <input type="hidden" id="indice">
+
+    <label>Nombre del producto</label>
+    <input type="text" id="nombre">
+
+    <label>Precio</label>
+    <input type="number" id="precio">
+
+    <label>Cantidad</label>
+    <input type="number" id="cantidad">
+
+    <button class="btn-add" onclick="guardarProducto()">Guardar Producto</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tablaProductos"></tbody>
+    </table>
+</div>
+
+<script>
+
+let productos = JSON.parse(localStorage.getItem("inventario")) || [];
+
+function guardarEnLocalStorage() {
+    localStorage.setItem("inventario", JSON.stringify(productos));
+}
+
+function mostrarProductos() {
+    let tabla = document.getElementById("tablaProductos");
+    tabla.innerHTML = "";
+
+    productos.forEach((producto, index) => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${producto.nombre}</td>
+                <td>$${producto.precio}</td>
+                <td>${producto.cantidad}</td>
+                <td>
+                    <button class="btn-edit" onclick="editarProducto(${index})">Editar</button>
+                    <button class="btn-delete" onclick="eliminarProducto(${index})">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function guardarProducto() {
+    let nombre = document.getElementById("nombre").value;
+    let precio = document.getElementById("precio").value;
+    let cantidad = document.getElementById("cantidad").value;
+    let indice = document.getElementById("indice").value;
+
+    if (nombre === "" || precio === "" || cantidad === "") {
+        alert("Todos los campos son obligatorios");
+        return;
+    }
+
+    let producto = {
+        nombre,
+        precio,
+        cantidad
+    };
+
+    if (indice === "") {
+        productos.push(producto);
+    } else {
+        productos[indice] = producto;
+        document.getElementById("indice").value = "";
+    }
+
+    guardarEnLocalStorage();
+    limpiarFormulario();
+    mostrarProductos();
+}
+
+function editarProducto(index) {
+    let producto = productos[index];
+
+    document.getElementById("nombre").value = producto.nombre;
+    document.getElementById("precio").value = producto.precio;
+    document.getElementById("cantidad").value = producto.cantidad;
+    document.getElementById("indice").value = index;
+}
+
+function eliminarProducto(index) {
+    if (confirm("¿Seguro que deseas eliminar este producto?")) {
+        productos.splice(index, 1);
+        guardarEnLocalStorage();
+        mostrarProductos();
+    }
+}
+
+function limpiarFormulario() {
+    document.getElementById("nombre").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("cantidad").value = "";
+}
+
+mostrarProductos();
+
+</script>
+
+</body>
+</html>
